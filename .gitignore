@@ -1,0 +1,60 @@
+# =========================
+# Node / npm
+# =========================
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# =========================
+# Environment files (SECRETS)
+# =========================
+.env
+.env.*
+!.env.example
+
+# =========================
+# Strapi build & cache
+# =========================
+.cache/
+.build/
+dist/
+.tmp/
+.strapi/
+
+# =========================
+# Database (SQLite)
+# =========================
+*.sqlite
+*.sqlite3
+data.db
+.tmp/data.db
+
+# =========================
+# Logs
+# =========================
+logs/
+*.log
+
+# =========================
+# Docker
+# =========================
+.dockerignore
+Dockerfile.swp
+.Dockerfile.swp
+
+# =========================
+# Editor / OS files
+# =========================
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# =========================
+# OS-specific
+# =========================
+.DS_Store
+Thumbs.db
+
