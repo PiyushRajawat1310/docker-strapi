@@ -1,88 +1,238 @@
-# 🚀 Strapi Application – Dockerized Setup
+Dockerized Strapi with PostgreSQL & Nginx (TASK-3)
+📌 Project Overview
 
-This project demonstrates how to **containerize a Strapi application using Docker** and run it locally in a clean, reproducible environment.  
-It is designed for **DevOps beginners** to understand real-world Docker workflows, environment variables, and debugging practices.
+This project demonstrates how to set up a Dockerized microservices environment using:
 
----
+Strapi – Headless CMS
 
-## 📌 Project Overview
+PostgreSQL – Relational Database
 
-- **Framework**: Strapi (Headless CMS)
-- **Runtime**: Node.js 18 (LTS)
-- **Containerization**: Docker
-- **Database**: SQLite (local development)
-- **Environment Management**: `.env` file (runtime injection)
+Nginx – Reverse Proxy
 
----
+Docker & Docker Compose – Container orchestration
 
-## 🎯 Why Docker for Strapi?
+All services run on a user-defined Docker bridge network and the Strapi Admin Dashboard is accessible via:
 
-Using Docker helps to:
-- Avoid “works on my machine” issues
-- Ensure consistent environments
-- Prepare the app for CI/CD and cloud deployment
-- Learn real DevOps practices
+http://localhost/admin
 
----
+🧱 Architecture Overview
+Client (Browser)
+      |
+      v
+Nginx (Port 80)
+      |
+      v
+Strapi (Port 1337, internal)
+      |
+      v
+PostgreSQL (Port 5432, internal)
 
-## 🗂️ Project Structure
+Key Points:
 
-```bash
-my-strapi/
-├── Dockerfile
-├── .dockerignore
-├── .env
-├── .env.example
-├── package.json
-├── package-lock.json
-├── src/
-├── config/
-├── database/
-├── public/
-└── README.md
+Nginx acts as a reverse proxy
+
+Strapi connects to PostgreSQL using environment variables
+
+All containers run on the same Docker network (strapi-net)
+
+No direct exposure of Strapi or PostgreSQL ports to the host
+
+📁 Project Structure
+docker-strapi/
+│
+├── docker-compose.yml
+│
+├── my-strapi/              # Strapi application source code
+│
+├── strapi/
+│   └── Dockerfile
+│
+├── postgres/
+│   └── Dockerfile
+│
+└── nginx/
+    ├── Dockerfile
+    └── nginx.conf
+
+⚙️ Prerequisites
+
+Make sure the following are installed on your system:
+
+Docker
+
+Docker Compose
+
+Node.js (v18+) → required only to create Strapi app once
+
+🛠️ Step-by-Step Setup Guide
+1️⃣ Install Docker
+sudo apt update
+sudo apt install -y docker.io
+sudo systemctl start docker
+sudo systemctl enable docker
 
 
+Add your user to Docker group:
 
-loom link :- https://www.loom.com/share/cd8d9353c6dc4a88987ecb1060b5e1d5
+sudo usermod -aG docker $USER
+newgrp docker
 
 
+Verify:
 
-1️⃣ Build Docker Image
-sudo docker build -t strapi-app .
+docker --version
 
-2️⃣ Run Container with Environment Variables
-sudo docker run -d \
-  --env-file .env \
-  -p 1337:1337 \
-  --name strapi-container \
-  strapi-app
+2️⃣ Install Docker Compose Plugin
+sudo apt install -y docker-compose-plugin
 
-3️⃣ Check Logs
-sudo docker logs -f strapi-container
+
+Verify:
+
+docker compose version
+
+3️⃣ Install Node.js (Only for Strapi Creation)
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt install -y nodejs
+
+
+Verify:
+
+node -v
+npm -v
+npx -v
+
+4️⃣ Create the Strapi Application (One-Time Step)
+
+From project root:
+
+npx create-strapi-app my-strapi --quickstart
+
+
+When prompted:
+
+Login / Sign up → Skip
+
+Verify creation:
+
+ls my-strapi
 
 
 You should see:
 
-✔ Strapi started successfully
+package.json
+src
+config
+database
+node_modules
 
-4️⃣ Open Strapi Admin Panel
+5️⃣ Build and Run Containers
 
-Open your browser:
+From the project root:
 
-http://localhost:1337/admin
+docker compose down -v
+docker compose build --no-cache
+docker compose up -d
 
-🧪 Debugging Tips (DevOps Style)
-
-Check container status:
-
-docker ps -a
-
-
-Inspect logs:
-
-docker logs strapi-container
+6️⃣ Verify Containers
+docker compose ps
 
 
-Verify env variables inside container:
+Expected:
 
-docker exec -it strapi-container printenv
+postgres   Up
+strapi     Up
+nginx      Up
+
+7️⃣ Access the Application
+
+Open browser:
+
+http://localhost/admin
+
+
+On first load:
+
+Strapi builds the Admin UI (may take 1–5 minutes)
+
+Create your admin user
+
+Login to Strapi Dashboard
+
+🔐 Environment Variables Used
+PostgreSQL
+POSTGRES_USER=strapi
+POSTGRES_PASSWORD=strapi123
+POSTGRES_DB=strapidb
+
+Strapi Database Configuration
+DATABASE_CLIENT=postgres
+DATABASE_HOST=postgres
+DATABASE_PORT=5432
+DATABASE_NAME=strapidb
+DATABASE_USERNAME=strapi
+DATABASE_PASSWORD=strapi123
+DATABASE_SSL=false
+
+🌐 Docker Network
+
+Network Name: strapi-net
+
+Type: Bridge
+
+Purpose: Internal communication between container
+
+
+Loom Video Demonstration
+
+🎥 Loom Video Link:
+👉 https://www.loom.com/share/068532368eac472c8f60bff57a108209
+
+The Loom video demonstrates:
+
+Project structure
+
+Docker Compose execution
+
+Running containers
+
+Accessing Strapi Admin Dashboard
+
+📦 Submission Details
+
+Pull Request Link: (Add GitHub PR link here)
+
+Loom Video Link: (Add Loom link here)
+
+🧠 Key Learnings
+
+Docker build context and COPY behavior
+
+Container networking using service names
+
+Reverse proxy with Nginx
+
+Database driver requirements for Strapi (pg)
+
+Debugging real-world Docker & Strapi issues
+
+✅ Task Completion Checklist
+
+ User-defined Docker network created
+
+ PostgreSQL container configured
+
+ Strapi connected to PostgreSQL
+
+ Nginx reverse proxy configured
+
+ Strapi Admin accessible via /admin
+
+ README documentation completed
+
+ Loom video recorded
+
+👨‍💻 Author
+
+Name: Piyush
+Role: DevOps Engineer (Training Task)
+Task: TASK-3 – Dockerized Strapi Environment
