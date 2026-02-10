@@ -1,0 +1,51 @@
+services:
+  postgres:
+    build: ./postgres
+    container_name: postgres
+    restart: always
+    environment:
+      POSTGRES_USER: strapi
+      POSTGRES_PASSWORD: strapi123
+      POSTGRES_DB: strapidb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - strapi-net
+
+  strapi:
+    build:
+      context: .
+      dockerfile: strapi/Dockerfile
+    container_name: strapi
+    restart: always
+    environment:
+      DATABASE_CLIENT: postgres
+      DATABASE_HOST: postgres
+      DATABASE_PORT: 5432
+      DATABASE_NAME: strapidb
+      DATABASE_USERNAME: strapi
+      DATABASE_PASSWORD: strapi123
+      DATABASE_SSL: "false"
+    depends_on:
+      - postgres
+    networks:
+      - strapi-net
+
+  nginx:
+    build: ./nginx
+    container_name: nginx
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - strapi
+    networks:
+      - strapi-net
+
+volumes:
+  postgres_data:
+
+networks:
+  strapi-net:
+    driver: bridge
+
